@@ -1,8 +1,10 @@
 # Is MCSR Ranked's matchmaking working?
 
+[![tests](https://github.com/4mnestic/mcsr-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/4mnestic/mcsr-analysis/actions/workflows/ci.yml)
+
 **Yes.** The rating system predicts who will win accurately, and the seed a match is played on doesn't change who wins.
 
-[MCSR Ranked](https://mcsrranked.com) is a 1v1 ladder for Minecraft speedrunning: two players race to beat the game on the same seed. This is an independent matchmaking and player-experience analysis of 80,161 ranked matches from Season 11 (Apr – Aug 2026) involving the top 150 players, with each finding checked against Season 7 (68,645 matches, Dec 2024 – Apr 2025).
+[MCSR Ranked](https://mcsrranked.com) is a 1v1 ladder for Minecraft speedrunning: two players race to beat the game on the same seed. This is an independent matchmaking and player-experience analysis of 80,161 ranked matches from Season 11 (Apr – Aug 2026) involving the top 150 players, with each finding checked against Season 7 (68,642 matches, Dec 2024 – Apr 2025).
 
 ## Findings
 
@@ -30,17 +32,27 @@ Seed assignment looks random: favorites are equally strong on every seed type, a
 - Players are included because they finished the season in the top 150, so the sample is selected on success. Players who struggled or quit early are underrepresented, except as opponents.
 - Win-rate comparisons use only matches with a rated favorite and a winner (rating ties, unrated matches and agreed draws excluded).
 - Completion times only count matches that finished, and finish rates differ slightly by seed type.
-- Data from the [MCSR Ranked API](https://docs.mcsrranked.com).
+- Data from the [MCSR Ranked API](https://docs.mcsrranked.com), downloaded December 3, 2026. A snapshot is committed in [`data/`](data/).
 
 ## Reproduce
 
+Every number and chart comes from the committed snapshot, so no download is needed:
+
 ```sh
-python3 fetch_data.py                 # download raw data to ~/mcsr-data (~1 hour per season; resumable)
 pip install -r requirements.txt
-python3 analysis.py                   # build tables, print results, save figures/
+python3 analysis.py                   # print results, save figures/
+pytest                                # checks the table build and the headline numbers
 ```
 
-`sql/` holds the table build and each analysis; `test_build.py` checks the table build.
+To rebuild the snapshot from the API instead:
+
+```sh
+rm data/*                             # start fresh; otherwise only missing players are downloaded
+python3 fetch_data.py                 # raw match lists to ~/mcsr-data (~1 hour per season; resumable)
+python3 build_data.py                 # raw files -> data/*.parquet
+```
+
+`sql/build.sql` turns the raw files into tables, `sql/load.sql` loads the snapshot, and the other files in `sql/` hold each analysis. Tests run on every push via GitHub Actions.
 
 ## Background
 
