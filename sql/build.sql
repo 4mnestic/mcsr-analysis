@@ -36,6 +36,3 @@ select
     c.uuid = r.result.uuid as won
 from raw r, unnest(r.changes) as t(c), unnest(r.players) as u(p)
 where c.uuid = p.uuid;
-
--- Half-width of a 95% confidence interval for a proportion.
-create macro ci95(p, n) as 1.96 * sqrt(p * (1 - p) / n);

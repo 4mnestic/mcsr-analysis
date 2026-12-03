@@ -11,6 +11,9 @@ Assumptions:
 
 Output: ~/mcsr-data/season-N/leaderboard.json
         ~/mcsr-data/season-N/match-lists/<player uuid>.json
+
+Players listed in data/progress.json are already in the committed snapshot and are skipped;
+build_data.py adds the new downloads to it.
 """
 import json
 import sys
@@ -21,6 +24,7 @@ from pathlib import Path
 
 API = "https://api.mcsrranked.com"
 OUT = Path.home() / "mcsr-data"
+PROGRESS = Path(__file__).resolve().parent / "data" / "progress.json"
 SEASONS = (7, 11)
 
 
@@ -58,9 +62,12 @@ def match_list(uuid, season):
     return matches
 
 
+saved = json.loads(PROGRESS.read_text()) if PROGRESS.exists() else {}
+
 if sys.argv[1:] == ["--status"]:
     for season in SEASONS:
-        lists = len(list((OUT / f"season-{season}" / "match-lists").glob("*.json")))
+        local = {p.stem for p in (OUT / f"season-{season}" / "match-lists").glob("*.json")}
+        lists = len(local | set(saved.get(f"season-{season}", [])))
         print(f"season {season}: match lists {lists}/150")
     sys.exit()
 
@@ -71,7 +78,7 @@ for season in SEASONS:
     players = json.loads((folder / "leaderboard.json").read_text())["users"]
     for i, player in enumerate(players, 1):
         path = folder / "match-lists" / f"{player['uuid']}.json"
-        if not path.exists():
+        if not path.exists() and player["uuid"] not in saved.get(f"season-{season}", []):
             save(path, match_list(player["uuid"], season))
             print(f"season {season}: match list {i}/{len(players)} ({player['nickname']})", flush=True)
 

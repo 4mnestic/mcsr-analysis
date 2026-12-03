@@ -22,7 +22,7 @@ def build(tmp_path, monkeypatch):
     (lists / "b.json").write_text(json.dumps([match(1, "a"), match(3, None, forfeited=True)]))
     monkeypatch.setenv("HOME", str(tmp_path))
     con = duckdb.connect()
-    for name in ["build", "elo_calibration"]:
+    for name in ["macros", "build", "elo_calibration"]:
         con.execute(open(f"sql/{name}.sql").read())
     return con
 

@@ -10,7 +10,7 @@ plt.rcParams.update({
 })
 
 con = duckdb.connect()
-for name in ["build", "elo_calibration", "seed_balance"]:
+for name in ["macros", "load", "elo_calibration", "seed_balance"]:
     con.execute(open(f"sql/{name}.sql").read())
 
 seasons = [s for (s,) in con.sql("select distinct season from matches order by season desc").fetchall()]
